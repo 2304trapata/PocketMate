@@ -6,60 +6,93 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PocketMate</title>
 <style>
+* { box-sizing: border-box; }
 body {
-  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 20px;
   background: #101820;
   color: white;
-  padding: 20px;
+  font-family: Arial, sans-serif;
 }
-h1 { color: #00e6a0; text-align: center; }
+.container {
+  max-width: 500px;
+  margin: auto;
+}
+h1 {
+  text-align: center;
+  color: #35d0ba;
+  font-size: 32px;
+}
+.subtitle {
+  text-align: center;
+  color: #aaa;
+}
 .card {
   background: #1e2b36;
-  padding: 18px;
-  margin: 15px 0;
-  border-radius: 12px;
+  padding: 20px;
+  border-radius: 14px;
+  margin: 18px 0;
 }
+h2 { color: #35d0ba; }
 input {
-  width: 90%;
-  padding: 12px;
+  width: 100%;
+  padding: 13px;
   margin: 7px 0;
-  border-radius: 6px;
   border: none;
+  border-radius: 8px;
+  font-size: 16px;
 }
 button {
-  background: #00c98d;
-  color: #101820;
-  padding: 12px;
-  border: none;
-  border-radius: 7px;
-  font-weight: bold;
   width: 100%;
-  margin-top: 8px;
+  padding: 13px;
+  margin-top: 10px;
+  background: #35d0ba;
+  color: #101820;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
 }
 .result {
-  color: #00e6a0;
-  font-size: 22px;
-  font-weight: bold;
+  font-size: 23px;
+  text-align: center;
+  margin-top: 15px;
+  color: #35d0ba;
 }
-li { padding: 6px; }
+li {
+  padding: 9px;
+  background: #101820;
+  margin: 7px 0;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.delete {
+  background: #d9534f;
+  color: white;
+  padding: 7px;
+  width: auto;
+  float: right;
+  margin: 0;
+}
 </style>
 </head>
 <body>
+<div class="container">
 
 <h1>💰 PocketMate</h1>
-<p style="text-align:center">Your money, your future.</p>
+<p class="subtitle">Your money. Your goals. Your future.</p>
 
 <div class="card">
-<h2>💵 Budget Calculator</h2>
+<h2>📊 Weekly Budget</h2>
 <input id="income" type="number" placeholder="Weekly income ($)">
 <input id="expenses" type="number" placeholder="Weekly expenses ($)">
-<button onclick="calculate()">Calculate Balance</button>
-<p id="result" class="result">$0.00</p>
+<button onclick="calculate()">Calculate Budget</button>
+<div class="result" id="result">$0.00</div>
 </div>
 
 <div class="card">
 <h2>🛒 Shopping List</h2>
-<input id="item" placeholder="Add shopping item">
+<input id="item" type="text" placeholder="Add shopping item">
 <button onclick="addItem()">Add Item</button>
 <ul id="shopping"></ul>
 </div>
@@ -69,35 +102,85 @@ li { padding: 6px; }
 <input id="goal" type="number" placeholder="Savings goal ($)">
 <input id="saved" type="number" placeholder="Amount saved ($)">
 <button onclick="savings()">Check Savings</button>
-<p id="progress" class="result">0% saved</p>
+<div class="result" id="savingResult">$0.00</div>
+</div>
+
 </div>
 
 <script>
 function calculate() {
-let income = Number(document.getElementById('income').value);
-let expenses = Number(document.getElementById('expenses').value);
-document.getElementById('result').textContent =
-'$' + (income - expenses).toFixed(2);
+  let income = Number(document.getElementById('income').value);
+  let expenses = Number(document.getElementById('expenses').value);
+  let balance = income - expenses;
+
+  document.getElementById('result').textContent =
+    'Remaining: $' + balance.toFixed(2);
+
+  localStorage.setItem('pocketmate_income', income);
+  localStorage.setItem('pocketmate_expenses', expenses);
 }
 
 function addItem() {
-let field = document.getElementById('item');
-if (!field.value.trim()) return;
-let li = document.createElement('li');
-li.textContent = field.value;
-document.getElementById('shopping').appendChild(li);
-field.value = '';
+  let field = document.getElementById('item');
+  if (!field.value.trim()) return;
+
+  let items = JSON.parse(localStorage.getItem('pocketmate_list') || '[]');
+  items.push(field.value.trim());
+  localStorage.setItem('pocketmate_list', JSON.stringify(items));
+
+  field.value = '';
+  showItems();
+}
+
+function showItems() {
+  let items = JSON.parse(localStorage.getItem('pocketmate_list') || '[]');
+  let list = document.getElementById('shopping');
+  list.innerHTML = '';
+
+  items.forEach((item, index) => {
+    let li = document.createElement('li');
+    li.textContent = item;
+
+    let btn = document.createElement('button');
+    btn.textContent = 'X';
+    btn.className = 'delete';
+    btn.onclick = function() {
+      items.splice(index, 1);
+      localStorage.setItem('pocketmate_list', JSON.stringify(items));
+      showItems();
+    };
+
+    li.appendChild(btn);
+    list.appendChild(li);
+  });
 }
 
 function savings() {
-let goal = Number(document.getElementById('goal').value);
-let saved = Number(document.getElementById('saved').value);
-let percent = goal > 0 ? Math.min(100, saved / goal * 100) : 0;
-document.getElementById('progress').textContent =
-goal > 0 ? percent.toFixed(1) + '% of your savings goal reached.' :
-'Please enter a savings goal.';
-}
-</script>
+  let goal = Number(document.getElementById('goal').value);
+  let saved = Number(document.getElementById('saved').value);
+  let remaining = goal - saved;
 
+  document.getElementById('savingResult').textContent =
+    remaining <= 0
+      ? '🎉 Goal reached!'
+      : '$' + remaining.toFixed(2) + ' left to save';
+
+  localStorage.setItem('pocketmate_goal', goal);
+  localStorage.setItem('pocketmate_saved', saved);
+}
+
+window.onload = function() {
+  document.getElementById('income').value =
+    localStorage.getItem('pocketmate_income') || '';
+  document.getElementById('expenses').value =
+    localStorage.getItem('pocketmate_expenses') || '';
+  document.getElementById('goal').value =
+    localStorage.getItem('pocketmate_goal') || '';
+  document.getElementById('saved').value =
+    localStorage.getItem('pocketmate_saved') || '';
+
+  showItems();
+};
+</script>
 </body>
 </html>
