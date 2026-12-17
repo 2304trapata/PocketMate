@@ -3,50 +3,30 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PocketMate</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PocketMate 3.0</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;padding:18px;
- background:#101820;color:white;
- font-family:Arial,sans-serif;
-}
-.container{max-width:520px;margin:auto}
+body{margin:0;padding:16px;background:#101820;color:white;font-family:Arial,sans-serif}
+.container{max-width:550px;margin:auto}
 header{text-align:center;padding:15px}
 h1{color:#35d0ba;font-size:34px;margin:5px}
-header p{color:#aaa}
-.card{
- background:#1e2b36;padding:18px;
- border-radius:16px;margin:16px 0;
-}
+header p,small{color:#aaa}
+.card{background:#1e2b36;padding:18px;border-radius:15px;margin:16px 0}
 h2{color:#35d0ba;font-size:19px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{
- background:#263744;padding:15px;
- border-radius:12px;
-}
-.stat small{color:#aaa}
-.stat strong{display:block;font-size:21px;margin-top:8px}
-input,select{
- width:100%;padding:13px;margin:7px 0;
- border:0;border-radius:8px;font-size:16px;
- background:#fff;color:#222;
-}
-button{
- width:100%;padding:13px;margin-top:8px;
- border:0;border-radius:9px;
- background:#35d0ba;color:#101820;
- font-size:16px;font-weight:bold;
-}
-button.delete{background:#d9534f;color:white;width:auto;padding:7px}
-.result{font-size:22px;color:#35d0ba;margin-top:12px}
-li{
- background:#263744;padding:12px;
- margin:8px 0;border-radius:8px;
- overflow-wrap:anywhere;
-}
-small{color:#aaa}
+.stat{background:#263744;padding:14px;border-radius:11px}
+.stat small{display:block}
+.stat strong{display:block;font-size:21px;margin-top:8px;overflow-wrap:anywhere}
+input,select{width:100%;padding:13px;margin:7px 0;border:0;border-radius:8px;font-size:16px;background:white;color:#222}
+button{width:100%;padding:13px;margin-top:9px;border:0;border-radius:8px;background:#35d0ba;color:#101820;font-size:16px;font-weight:bold}
+button.delete{background:#d9534f;color:white;width:auto;padding:7px 10px;margin:0 0 0 8px}
+li{background:#263744;padding:11px;margin:8px 0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;overflow-wrap:anywhere}
+li span{flex:1}
+.result{color:#35d0ba;font-size:21px;margin-top:12px}
+.progress{height:13px;background:#101820;border-radius:20px;overflow:hidden;margin-top:12px}
+.bar{height:100%;background:#35d0ba;width:0%;transition:width .3s}
+.itemline{display:flex;justify-content:space-between;gap:10px;margin:9px 0}
 footer{text-align:center;color:#888;padding:20px}
 </style>
 </head>
@@ -56,72 +36,100 @@ footer{text-align:center;color:#888;padding:20px}
 <header>
 <h1>💰 PocketMate</h1>
 <p>Your money. Your goals. Your future.</p>
+<small>Version 3.0</small>
 </header>
 
 <div class="card">
 <h2>📊 My Dashboard</h2>
 <div class="grid">
-<div class="stat">
-<small>Weekly Income</small>
-<strong id="dashIncome">$0.00</strong>
-</div>
-<div class="stat">
-<small>Weekly Expenses</small>
-<strong id="dashExpenses">$0.00</strong>
-</div>
-<div class="stat">
-<small>Money Left</small>
-<strong id="dashBalance">$0.00</strong>
-</div>
-<div class="stat">
-<small>Savings</small>
-<strong id="dashSavings">$0.00</strong>
-</div>
+<div class="stat"><small>Weekly Income</small><strong id="dashIncome">$0</strong></div>
+<div class="stat"><small>Weekly Expenses</small><strong id="dashExpenses">$0</strong></div>
+<div class="stat"><small>Money Left</small><strong id="dashBalance">$0</strong></div>
+<div class="stat"><small>Savings</small><strong id="dashSavings">$0</strong></div>
 </div>
 </div>
 
 <div class="card">
 <h2>💵 Weekly Budget</h2>
-<label>Weekly income ($)</label>
-<input id="income" type="number" placeholder="Enter income">
-<label>Weekly expenses ($)</label>
-<input id="expenses" type="number" placeholder="Enter expenses">
+<input id="income" type="number" placeholder="Weekly income ($)">
+<input id="expenses" type="number" placeholder="Weekly expenses ($)">
 <button onclick="calculate()">Update Budget</button>
 <div class="result" id="result">Remaining: $0.00</div>
 </div>
 
 <div class="card">
 <h2>📅 Monthly Budget</h2>
-<label>Monthly income ($)</label>
-<input id="monthlyIncome" type="number" placeholder="Monthly income">
-<label>Monthly expenses ($)</label>
-<input id="monthlyExpenses" type="number" placeholder="Monthly expenses">
+<input id="monthlyIncome" type="number" placeholder="Monthly income ($)">
+<input id="monthlyExpenses" type="number" placeholder="Monthly expenses ($)">
 <button onclick="monthly()">Calculate Monthly Budget</button>
 <div class="result" id="monthlyResult">$0.00 remaining</div>
 </div>
 
 <div class="card">
-<h2>🎯 Savings Goals</h2>
-<label>Savings target ($)</label>
-<input id="goal" type="number" placeholder="Your savings goal">
-<label>Amount saved ($)</label>
-<input id="saved" type="number" placeholder="Amount saved">
-<button onclick="savings()">Update Savings</button>
-<div class="result" id="savingResult">Start saving today!</div>
-</div>
-
-<div class="card">
-<h2>📝 Money Transactions</h2>
-<label>Description</label>
-<input id="description" placeholder="e.g. Groceries">
-<label>Amount ($)</label>
-<input id="amount" type="number" placeholder="Enter amount">
+<h2>📝 Record a Transaction</h2>
+<input id="description" placeholder="What did you spend or earn?">
+<input id="amount" type="number" placeholder="Amount ($)">
 <select id="type">
 <option value="expense">Expense</option>
 <option value="income">Income</option>
 </select>
+<select id="category">
+<option>Food</option>
+<option>Petrol</option>
+<option>Rent</option>
+<option>Bills</option>
+<option>Shopping</option>
+<option>Entertainment</option>
+<option>Transport</option>
+<option>Other</option>
+</select>
 <button onclick="addTransaction()">Add Transaction</button>
+</div>
+
+<div class="card">
+<h2>📈 Spending Breakdown</h2>
+<div id="breakdown">No spending recorded yet.</div>
+</div>
+
+<div class="card">
+<h2>📋 Transaction History</h2>
 <ul id="transactions"></ul>
+</div>
+
+<div class="card">
+<h2>🎯 Savings Goals</h2>
+<input id="goal" type="number" placeholder="Savings target ($)">
+<input id="saved" type="number" placeholder="Amount saved ($)">
+<button onclick="savings()">Update Savings</button>
+<div class="result" id="savingResult">Start saving today!</div>
+<div class="progress"><div class="bar" id="savingBar"></div></div>
+</div>
+
+<div class="card">
+<h2>💳 Debt Tracker</h2>
+<input id="debtName" placeholder="Who do you owe?">
+<input id="debtAmount" type="number" placeholder="Debt amount ($)">
+<button onclick="addDebt()">Add Debt</button>
+<h3>Your Debts</h3>
+<ul id="debts"></ul>
+<div class="result" id="debtTotal">$0.00 total debt</div>
+</div>
+
+<div class="card">
+<h2>💸 Record Debt Repayment</h2>
+<select id="repayDebt"></select>
+<input id="repayAmount" type="number" placeholder="Repayment amount ($)">
+<button onclick="repay()">Record Repayment</button>
+<div class="result" id="repayResult"></div>
+</div>
+
+<div class="card">
+<h2>🧾 Bills Manager</h2>
+<input id="billName" placeholder="Bill name">
+<input id="billAmount" type="number" placeholder="Bill amount ($)">
+<input id="billDate" type="date">
+<button onclick="addBill()">Add Bill</button>
+<ul id="bills"></ul>
 </div>
 
 <div class="card">
@@ -135,136 +143,238 @@ footer{text-align:center;color:#888;padding:20px}
 PocketMate © 2026<br>
 Your money. Your future.
 </footer>
-
 </div>
 
 <script>
-function get(key, fallback){
- return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback));
+function get(k,f){
+try{return JSON.parse(localStorage.getItem(k))??f}
+catch(e){return f}
 }
-function save(key,value){
- localStorage.setItem(key,JSON.stringify(value));
+function save(k,v){
+localStorage.setItem(k,JSON.stringify(v))
+}
+function money(n){
+return '$'+Number(n).toFixed(2)
 }
 
 function calculate(){
- let income=Number(document.getElementById('income').value)||0;
- let expenses=Number(document.getElementById('expenses').value)||0;
- save('pocketmate_income',income);
- save('pocketmate_expenses',expenses);
- document.getElementById('result').textContent=
- 'Remaining: $'+(income-expenses).toFixed(2);
- updateDashboard();
+let i=Number(document.getElementById('income').value)||0;
+let e=Number(document.getElementById('expenses').value)||0;
+save('pocketmate_income',i);
+save('pocketmate_expenses',e);
+document.getElementById('result').textContent='Remaining: '+money(i-e);
+updateDashboard();
 }
-
 function monthly(){
- let income=Number(document.getElementById('monthlyIncome').value)||0;
- let expenses=Number(document.getElementById('monthlyExpenses').value)||0;
- save('pocketmate_monthly_income',income);
- save('pocketmate_monthly_expenses',expenses);
- document.getElementById('monthlyResult').textContent=
- '$'+(income-expenses).toFixed(2)+' remaining';
+let i=Number(document.getElementById('monthlyIncome').value)||0;
+let e=Number(document.getElementById('monthlyExpenses').value)||0;
+save('pocketmate_monthly_income',i);
+save('pocketmate_monthly_expenses',e);
+document.getElementById('monthlyResult').textContent=money(i-e)+' remaining';
 }
-
 function savings(){
- let goal=Number(document.getElementById('goal').value)||0;
- let saved=Number(document.getElementById('saved').value)||0;
- save('pocketmate_goal',goal);
- save('pocketmate_saved',saved);
- let remaining=goal-saved;
- document.getElementById('savingResult').textContent=
- remaining<=0?'🎉 Goal reached!':
- '$'+remaining.toFixed(2)+' left to save';
- updateDashboard();
+let g=Number(document.getElementById('goal').value)||0;
+let s=Number(document.getElementById('saved').value)||0;
+save('pocketmate_goal',g);
+save('pocketmate_saved',s);
+let remaining=g-s;
+document.getElementById('savingResult').textContent=
+remaining<=0?'🎉 Goal reached!':money(remaining)+' left to save';
+document.getElementById('savingBar').style.width=
+(g>0?Math.min(100,s/g*100):0)+'%';
+updateDashboard();
 }
 
 function addTransaction(){
- let description=document.getElementById('description').value.trim();
- let amount=Number(document.getElementById('amount').value);
- let type=document.getElementById('type').value;
- if(!description||amount<=0)return alert('Enter a description and amount');
- let list=get('pocketmate_transactions',[]);
- list.push({description,amount,type,date:new Date().toISOString()});
- save('pocketmate_transactions',list);
- document.getElementById('description').value='';
- document.getElementById('amount').value='';
- showTransactions();
- updateDashboard();
+let d=document.getElementById('description').value.trim();
+let a=Number(document.getElementById('amount').value);
+if(!d||a<=0)return alert('Enter a description and amount');
+let list=get('pocketmate_transactions',[]);
+list.push({
+description:d,amount:a,
+type:document.getElementById('type').value,
+category:document.getElementById('category').value,
+date:new Date().toISOString()
+});
+save('pocketmate_transactions',list);
+document.getElementById('description').value='';
+document.getElementById('amount').value='';
+showTransactions();
+updateDashboard();
 }
 
 function showTransactions(){
- let list=get('pocketmate_transactions',[]);
- let ul=document.getElementById('transactions');
- ul.innerHTML='';
- list.slice().reverse().forEach((item,index)=>{
-  let li=document.createElement('li');
-  li.textContent=item.description+' - '+
-   (item.type==='income'?'+':'-')+'$'+item.amount.toFixed(2);
-  let btn=document.createElement('button');
-  btn.textContent='Delete';
-  btn.className='delete';
-  btn.onclick=function(){
-   list.splice(list.length-1-index,1);
-   save('pocketmate_transactions',list);
-   showTransactions();
-   updateDashboard();
-  };
-  li.appendChild(btn);
-  ul.appendChild(li);
- });
+let list=get('pocketmate_transactions',[]);
+let ul=document.getElementById('transactions');
+ul.innerHTML='';
+list.slice().reverse().forEach((t,index)=>{
+let li=document.createElement('li');
+let span=document.createElement('span');
+span.textContent=t.description+' ('+(t.category||'Other')+') '+(t.type==='income'?'+':'-')+money(t.amount);
+let btn=document.createElement('button');
+btn.textContent='X';btn.className='delete';
+btn.onclick=()=>{
+list.splice(list.length-1-index,1);
+save('pocketmate_transactions',list);
+showTransactions();updateDashboard();
+};
+li.append(span,btn);ul.appendChild(li);
+});
+if(!list.length)ul.textContent='No transactions yet.';
+showBreakdown();
+}
+
+function showBreakdown(){
+let list=get('pocketmate_transactions',[]);
+let totals={};
+list.filter(t=>t.type==='expense').forEach(t=>{
+let c=t.category||'Other';
+totals[c]=(totals[c]||0)+Number(t.amount);
+});
+let box=document.getElementById('breakdown');
+box.innerHTML='';
+let entries=Object.entries(totals);
+if(!entries.length){box.textContent='No spending recorded yet.';return;}
+entries.sort((a,b)=>b[1]-a[1]);
+entries.forEach(([name,total])=>{
+let div=document.createElement('div');
+div.className='itemline';
+let left=document.createElement('span');
+left.textContent=name;
+let right=document.createElement('strong');
+right.textContent=money(total);
+div.append(left,right);box.appendChild(div);
+});
+}
+
+function addDebt(){
+let name=document.getElementById('debtName').value.trim();
+let amount=Number(document.getElementById('debtAmount').value);
+if(!name||amount<=0)return alert('Enter a name and debt amount');
+let list=get('pocketmate_debts',[]);
+list.push({name,amount});
+save('pocketmate_debts',list);
+document.getElementById('debtName').value='';
+document.getElementById('debtAmount').value='';
+showDebts();
+}
+
+function showDebts(){
+let list=get('pocketmate_debts',[]);
+let ul=document.getElementById('debts');
+let select=document.getElementById('repayDebt');
+ul.innerHTML='';select.innerHTML='';
+let total=0;
+list.forEach((d,index)=>{
+total+=d.amount;
+let li=document.createElement('li');
+let span=document.createElement('span');
+span.textContent=d.name+': '+money(d.amount);
+let btn=document.createElement('button');
+btn.textContent='X';btn.className='delete';
+btn.onclick=()=>{
+list.splice(index,1);save('pocketmate_debts',list);showDebts();
+};
+li.append(span,btn);ul.appendChild(li);
+let option=document.createElement('option');
+option.value=index;option.textContent=d.name+' - '+money(d.amount);
+select.appendChild(option);
+});
+if(!list.length)ul.textContent='No debts added yet.';
+document.getElementById('debtTotal').textContent=money(total)+' total debt';
+}
+
+function repay(){
+let list=get('pocketmate_debts',[]);
+let index=Number(document.getElementById('repayDebt').value);
+let amount=Number(document.getElementById('repayAmount').value);
+if(!list.length||!Number.isInteger(index)||!list[index]||amount<=0)
+return alert('Choose a debt and enter a repayment');
+if(amount>list[index].amount)return alert('Repayment is greater than the debt remaining');
+list[index].amount-=amount;
+if(list[index].amount===0)list.splice(index,1);
+save('pocketmate_debts',list);
+document.getElementById('repayAmount').value='';
+document.getElementById('repayResult').textContent='Repayment recorded!';
+showDebts();
+}
+
+function addBill(){
+let name=document.getElementById('billName').value.trim();
+let amount=Number(document.getElementById('billAmount').value);
+let date=document.getElementById('billDate').value;
+if(!name||amount<=0||!date)return alert('Enter bill name, amount and due date');
+let list=get('pocketmate_bills',[]);
+list.push({name,amount,date});
+save('pocketmate_bills',list);
+document.getElementById('billName').value='';
+document.getElementById('billAmount').value='';
+document.getElementById('billDate').value='';
+showBills();
+}
+
+function showBills(){
+let list=get('pocketmate_bills',[]);
+let ul=document.getElementById('bills');
+ul.innerHTML='';
+list.forEach((b,index)=>{
+let li=document.createElement('li');
+let span=document.createElement('span');
+span.textContent=b.name+' - '+money(b.amount)+' | Due: '+b.date;
+let btn=document.createElement('button');
+btn.textContent='Paid / Remove';btn.className='delete';
+btn.onclick=()=>{
+list.splice(index,1);save('pocketmate_bills',list);showBills();
+};
+li.append(span,btn);ul.appendChild(li);
+});
+if(!list.length)ul.textContent='No bills added yet.';
 }
 
 function addItem(){
- let field=document.getElementById('item');
- if(!field.value.trim())return;
- let list=get('pocketmate_list',[]);
- list.push(field.value.trim());
- save('pocketmate_list',list);
- field.value='';
- showItems();
+let field=document.getElementById('item');
+if(!field.value.trim())return;
+let list=get('pocketmate_list',[]);
+list.push(field.value.trim());
+save('pocketmate_list',list);
+field.value='';showItems();
 }
-
 function showItems(){
- let items=get('pocketmate_list',[]);
- let ul=document.getElementById('shopping');
- ul.innerHTML='';
- items.forEach((item,index)=>{
-  let li=document.createElement('li');
-  li.textContent=item;
-  let btn=document.createElement('button');
-  btn.textContent='X';
-  btn.className='delete';
-  btn.onclick=function(){
-   items.splice(index,1);
-   save('pocketmate_list',items);
-   showItems();
-  };
-  li.appendChild(btn);
-  ul.appendChild(li);
- });
+let items=get('pocketmate_list',[]);
+let ul=document.getElementById('shopping');
+ul.innerHTML='';
+items.forEach((item,index)=>{
+let li=document.createElement('li');
+let span=document.createElement('span');
+span.textContent=item;
+let btn=document.createElement('button');
+btn.textContent='X';btn.className='delete';
+btn.onclick=()=>{
+items.splice(index,1);save('pocketmate_list',items);showItems();
+};
+li.append(span,btn);ul.appendChild(li);
+});
 }
 
 function updateDashboard(){
- let income=Number(localStorage.getItem('pocketmate_income'))||0;
- let expenses=Number(localStorage.getItem('pocketmate_expenses'))||0;
- let saved=Number(localStorage.getItem('pocketmate_saved'))||0;
- document.getElementById('dashIncome').textContent='$'+income.toFixed(2);
- document.getElementById('dashExpenses').textContent='$'+expenses.toFixed(2);
- document.getElementById('dashBalance').textContent='$'+(income-expenses).toFixed(2);
- document.getElementById('dashSavings').textContent='$'+saved.toFixed(2);
+let i=Number(localStorage.getItem('pocketmate_income'))||0;
+let e=Number(localStorage.getItem('pocketmate_expenses'))||0;
+let s=Number(localStorage.getItem('pocketmate_saved'))||0;
+document.getElementById('dashIncome').textContent=money(i);
+document.getElementById('dashExpenses').textContent=money(e);
+document.getElementById('dashBalance').textContent=money(i-e);
+document.getElementById('dashSavings').textContent=money(s);
 }
 
 window.onload=function(){
- document.getElementById('income').value=localStorage.getItem('pocketmate_income')||'';
- document.getElementById('expenses').value=localStorage.getItem('pocketmate_expenses')||'';
- document.getElementById('goal').value=localStorage.getItem('pocketmate_goal')||'';
- document.getElementById('saved').value=localStorage.getItem('pocketmate_saved')||'';
- document.getElementById('monthlyIncome').value=localStorage.getItem('pocketmate_monthly_income')||'';
- document.getElementById('monthlyExpenses').value=localStorage.getItem('pocketmate_monthly_expenses')||'';
- calculate();
- monthly();
- savings();
- showTransactions();
- showItems();
+['income','expenses','goal','saved'].forEach(id=>{
+let key='pocketmate_'+id;
+document.getElementById(id).value=localStorage.getItem(key)||'';
+});
+document.getElementById('monthlyIncome').value=localStorage.getItem('pocketmate_monthly_income')||'';
+document.getElementById('monthlyExpenses').value=localStorage.getItem('pocketmate_monthly_expenses')||'';
+calculate();monthly();savings();
+showTransactions();showDebts();showBills();showItems();
 };
 </script>
 </body>
