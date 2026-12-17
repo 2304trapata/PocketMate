@@ -476,6 +476,39 @@ document.getElementById('monthlyExpenses').value=localStorage.getItem('pocketmat
 calculate();monthly();savings();
 showTransactions();showDebts();showBills();showItems();
 };
-</script>
+
 </body>
+</html>
+<section id="savings" class="page">
+  <div class="card">
+    <h2>🏦 Savings Goals</h2>
+    <p>Save towards the things that matter to you.</p>
+
+    <input type="text" id="goalName" placeholder="What are you saving for?">
+
+    <input type="number" id="goalTarget" placeholder="Savings target ($)">
+
+    <input type="number" id="goalSaved" placeholder="Amount saved ($)">
+
+    <button onclick="saveGoal()">Save Goal</button>
+
+    <h3 id="goalTitle">My Savings Goal</h3>
+    <div id="goalProgress">Start saving today!</div>
+  </div>
+</section>
+
+<section id="premium" class="page">
+  <div class="card">
+    <h2>⭐ PocketMate Premium</h2>
+    <p>Take your money management further.</p>
+    <ul>
+      <li>Advanced budgeting tools</li>
+      <li>Extra savings goals</li>
+      <li>Monthly spending reports</li>
+      <li>Financial progress tracking</li>
+    </ul>
+    <p>Premium features coming soon!</p>
+  </div>
+  </section>
+  </body>
 </html>
