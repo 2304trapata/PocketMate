@@ -264,7 +264,184 @@ saved:Number(document.getElementById("savedAmount").value)||0
 };
 save();
 }
+function saveBudget(){
+data.income=Number(document.getElementById("income").value)||0;
+data.expenses=Number(document.getElementById("expenses").value)||0;
+save();
+}
 
+function saveMonthly(){
+data.monthlyIncome=Number(document.getElementById("monthlyIncome").value)||0;
+data.monthlyExpenses=Number(document.getElementById("monthlyExpenses").value)||0;
+save();
+}
+
+function saveGoal(){
+data.goal.name=document.getElementById("goalName").value.trim();
+data.goal.target=Number(document.getElementById("goalTarget").value)||0;
+data.goal.saved=Number(document.getElementById("savedAmount").value)||0;
+save();
+}
+  function addTransaction(){
+let name=document.getElementById("transactionName").value.trim();
+let amount=Number(document.getElementById("transactionAmount").value);
+let type=document.getElementById("transactionType").value;
+let category=document.getElementById("transactionCategory").value.trim()||"General";
+
+if(!name||amount<=0)return alert("Enter a description and amount.");
+
+data.transactions.push({
+id:Date.now(),
+name:name,
+amount:amount,
+type:type,
+category:category
+});
+
+document.getElementById("transactionName").value="";
+document.getElementById("transactionAmount").value="";
+document.getElementById("transactionCategory").value="";
+save();
+}
+
+function removeTransaction(id){
+data.transactions=data.transactions.filter(t=>t.id!==id);
+save();
+}
+  function addDebt(){
+let name=document.getElementById("debtName").value.trim();
+let amount=Number(document.getElementById("debtAmount").value);
+if(!name||amount<=0)return alert("Enter debt name and amount.");
+data.debts.push({id:Date.now(),name:name,amount:amount});
+document.getElementById("debtName").value="";
+document.getElementById("debtAmount").value="";
+save();
+}
+  function addBill(){
+let name=document.getElementById("billName").value.trim();
+let amount=Number(document.getElementById("billAmount").value);
+let date=document.getElementById("billDate").value;
+
+if(!name||amount<=0||!date)return alert("Enter bill details.");
+
+data.bills.push({id:Date.now(),name:name,amount:amount,date:date});
+
+document.getElementById("billName").value="";
+document.getElementById("billAmount").value="";
+document.getElementById("billDate").value="";
+save();
+}
+
+function removeBill(id){
+data.bills=data.bills.filter(b=>b.id!==id);
+save();
+}
+  function addShopping(){
+let field=document.getElementById("shoppingName");
+let name=field.value.trim();
+
+if(!name)return;
+
+data.shopping.push({
+id:Date.now(),
+name:name
+});
+
+field.value="";
+save();
+}
+
+function removeShopping(id){
+data.shopping=data.shopping.filter(s=>s.id!==id);
+save();
+}
+  function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
+}
+
+function render(){
+let left=data.income-data.expenses;
+
+document.getElementById("income").value=data.income;
+document.getElementById("expenses").value=data.expenses;
+document.getElementById("monthlyIncome").value=data.monthlyIncome;
+document.getElementById("monthlyExpenses").value=data.monthlyExpenses;
+
+document.getElementById("homeIncome").textContent=money(data.income);
+document.getElementById("homeExpenses").textContent=money(data.expenses);
+document.getElementById("homeLeft").textContent=money(left);
+document.getElementById("homeSavings").textContent=money(data.goal.saved);
+
+document.getElementById("budgetResult").textContent="Money left this week: "+money(left);
+document.getElementById("monthlyResult").textContent="Money left this month: "+money(data.monthlyIncome-data.monthlyExpenses);
+
+document.getElementById("goalName").value=data.goal.name;
+document.getElementById("goalTarget").value=data.goal.target||"";
+document.getElementById("savedAmount").value=data.goal.saved||"";
+
+let target=data.goal.target;
+let saved=data.goal.saved;
+let percent=target>0?Math.min(100,saved/target*100):0;
+
+document.getElementById("goalProgress").innerHTML=
+"<h3>"+escapeHTML(data.goal.name||"Your savings goal")+"</h3>"+
+"<p>"+money(saved)+" saved of "+money(target)+"</p>"+
+'<div class="progress"><div style="width:'+percent+'%"></div></div>'+
+"<p>"+Math.round(percent)+"% complete • "+money(Math.max(0,target-saved))+" to go</p>";
+
+document.getElementById("transactionList").innerHTML=data.transactions.length?
+data.transactions.map(t=>
+'<div class="item"><div><b>'+escapeHTML(t.name)+'</b><div class="muted">'+escapeHTML(t.category)+' • '+t.type+'</div></div><div>'+ (t.type==="income"?"+":"-")+money(t.amount)+' <button class="delete" onclick="removeTransaction('+t.id+')">Remove</button></div></div>'
+).join(""):"No transactions yet.";
+
+document.getElementById("debtList").innerHTML=data.debts.length?
+data.debts.map(d=>
+'<div class="item"><div><b>'+escapeHTML(d.name)+'</b><div class="muted">'+money(d.amount)+' remaining</div></div><div><button class="action" style="width:auto" onclick="repayDebt('+d.id+')">Repay</button> <button class="delete" onclick="removeDebt('+d.id+')">Remove</button></div></div>'
+).join(""):"No debts added yet.";
+
+document.getElementById("billList").innerHTML=data.bills.length?
+data.bills.map(b=>
+'<div class="item"><div><b>'+escapeHTML(b.name)+'</b><div class="muted">'+money(b.amount)+' • Due: '+escapeHTML(b.date)+'</div></div><button class="delete" onclick="removeBill('+b.id+')">Paid / Remove</button></div>'
+).join(""):"No bills added yet.";
+
+document.getElementById("shoppingList").innerHTML=data.shopping.length?
+data.shopping.map(s=>
+'<div class="item"><span>'+escapeHTML(s.name)+'</span><button class="delete" onclick="removeShopping('+s.id+')">Remove</button></div>'
+).join(""):"Your list is empty.";
+
+let debtTotal=data.debts.reduce((a,d)=>a+d.amount,0);
+let billTotal=data.bills.reduce((a,b)=>a+b.amount,0);
+
+document.getElementById("quickDebts").textContent="Total debts: "+money(debtTotal);
+document.getElementById("quickBills").textContent="Unpaid bills: "+money(billTotal);
+document.getElementById("quickShopping").textContent="Shopping list: "+data.shopping.length+" items";
+}
+
+render();
+</script>
+</body>
+</html>
+
+function repayDebt(id){
+let debt=data.debts.find(d=>d.id===id);
+if(!debt)return;
+let amount=Number(prompt("How much are you paying?"));
+if(!amount||amount<=0||amount>debt.amount)return alert("Invalid amount.");
+debt.amount-=amount;
+if(debt.amount<=0.001)data.debts=data.debts.filter(d=>d.id!==id);
+save();
+}
+
+function removeDebt(id){
+data.debts=data.debts.filter(d=>d.id!==id);
+save();
+}
 function addDebt(){
 let name=document.getElementById("debtName").value.trim();
 let amount=Number(document.getElementById("debtAmount").value);
