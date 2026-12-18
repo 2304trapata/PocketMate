@@ -6,30 +6,136 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PocketMate</title>
 <style>
+
 *{box-sizing:border-box}
-body{margin:0;background:#f1f4f9;color:#202b40;font-family:Arial,sans-serif}
-header{background:#243b64;color:white;padding:22px;text-align:center}
-header h1{margin:0;font-size:28px}
-header p{margin:7px 0 0;color:#d5e2f8}
-nav{display:flex;flex-wrap:wrap;background:#fff;position:sticky;top:0;z-index:2;box-shadow:0 2px 5px #ddd}
-nav button{flex:1;min-width:85px;border:0;background:white;padding:13px 5px;color:#243b64;font-weight:bold}
-nav button.active{background:#243b64;color:white}
-main{max-width:650px;margin:auto;padding:15px}
+
+body{
+margin:0;
+background:#0b1220;
+color:#e8eef8;
+font-family:Arial,sans-serif;
+}
+
+header{
+background:#111d33;
+color:white;
+padding:25px 15px;
+text-align:center;
+border-bottom:1px solid #263751;
+}
+
+header h1{
+margin:0;
+font-size:30px;
+}
+
+header p{
+margin:7px 0 0;
+color:#9eafc8;
+}
+
+nav{
+display:flex;
+flex-wrap:wrap;
+background:#17243a;
+position:sticky;
+top:0;
+z-index:2;
+}
+
+nav button{
+flex:1;
+min-width:85px;
+border:0;
+background:#17243a;
+padding:15px 5px;
+color:#aabbd2;
+font-weight:bold;
+}
+
+nav button.active{
+background:#263b5c;
+color:#54dfa1;
+}
+
+main{
+max-width:650px;
+margin:auto;
+padding:15px;
+}
+
 section{display:none}
 section.active{display:block}
-.card{background:white;padding:17px;border-radius:13px;margin:12px 0;box-shadow:0 2px 8px #0000000c}
-h2{margin-top:5px;color:#243b64}
-h3{color:#344968}
-input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccd4df;border-radius:7px;font-size:16px}
-.action{background:#2874c7;color:white;border:0;padding:12px 17px;border-radius:8px;font-weight:bold;width:100%;margin:5px 0}
-.danger{background:#c74747}
-.item{padding:12px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.small{font-size:13px;color:#718096}
-.amount{font-size:25px;font-weight:bold;margin:8px 0;color:#243b64}
-.green{color:#15965c}
-.red{color:#cf4141}
-.bar{height:12px;background:#e4eaf1;border-radius:10px;overflow:hidden}
-.fill{height:100%;background:#28a879;width:0%}
+
+.card{
+background:#17243a;
+padding:19px;
+border-radius:16px;
+margin:13px 0;
+border:1px solid #263751;
+box-shadow:0 4px 12px #00000025;
+}
+
+h2{margin-top:5px;color:#54dfa1}
+h3{color:#d5e1f2}
+
+input,select{
+width:100%;
+padding:13px;
+margin:6px 0 12px;
+border:1px solid #354965;
+border-radius:9px;
+font-size:16px;
+background:#101b2d;
+color:white;
+}
+
+.action{
+background:#2679c9;
+color:white;
+border:0;
+padding:13px 17px;
+border-radius:9px;
+font-weight:bold;
+width:100%;
+margin:5px 0;
+}
+
+.danger{background:#bd414d}
+
+.item{
+padding:13px 0;
+border-bottom:1px solid #2b3b54;
+display:flex;
+justify-content:space-between;
+gap:10px;
+align-items:center;
+}
+
+.small{font-size:13px;color:#9aabc2}
+
+.amount{
+font-size:27px;
+font-weight:bold;
+margin:8px 0;
+color:#54dfa1;
+}
+
+.green{color:#54dfa1}
+.red{color:#ff7078}
+
+.bar{
+height:12px;
+background:#30415b;
+border-radius:10px;
+overflow:hidden;
+}
+
+.fill{
+height:100%;
+background:#35d69a;
+width:0%;
+}
 </style>
 </head>
 <body>
